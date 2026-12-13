@@ -2,7 +2,9 @@
 <h1 align="center">PottAISE!</h1>
 <p align="center"><strong>4 ou mais pessoas · 2 times · 3 rodadas · 1 celular durante a partida</strong></p>
 
-O **PottAISE!** é um jogo presencial de adivinhação. Cada pessoa coloca palavras secretas no pote. Os times Azul e Vermelho tentam acertar as mesmas palavras três vezes, com uma regra diferente a cada rodada.
+O **PottAISE!** é uma ferramenta que simula o pote de palavras do **África**, um jogo presencial de adivinhação. Aqui no AISE, quando jogamos África, chamamos a partida de **AfricAISE**!
+
+Cada pessoa envia suas palavras secretas pelo celular. O PottAISE! embaralha as palavras, controla o tempo e registra os pontos. Os times Azul e Vermelho tentam acertar as mesmas palavras três vezes, com uma regra diferente a cada rodada.
 
 | Rodada | Como dar a pista | Se a palavra for **bicicleta** |
 | --- | --- | --- |
@@ -44,7 +46,7 @@ Nas próximas partidas, rode `npm start` na pasta do projeto.
 
 1. **Entre pelo celular.** Escaneie o QR Code, digite seu nome e toque em **Entrar na sala**. A primeira pessoa a entrar vira anfitriã e recebe uma estrela ★.
 2. **Configure a partida.** O anfitrião ou quem estiver no painel pode ajustar a quantidade de palavras por pessoa (1 a 10) e o tempo do turno (15, 30, 45, 60 ou 90 segundos). O padrão é **5 palavras e 45 segundos**.
-3. **Encham o pote.** Todos podem tocar em **Escrever palavras** ao mesmo tempo e salvar suas listas em segredo. O jogo indica qual palavra trocar se houver repetição, inclusive entre “café” e “CAFE”.
+3. **Encham o pote.** Todos podem tocar em **Escrever palavras** ao mesmo tempo e salvar suas listas em segredo. O PottAISE! indica qual palavra trocar se houver repetição, inclusive entre “café” e “CAFE”.
 4. **Formem os times.** Cada pessoa pode tocar em **Trocar de time**. O anfitrião também pode usar **Sortear times** ou **••• → Trocar time**. São necessárias pelo menos duas pessoas de cada lado.
 5. Quando todos estiverem prontos, o anfitrião toca em **Começar partida**. A partir daí, basta passar o celular dele para quem vai dar as pistas.
 
@@ -56,7 +58,7 @@ Nas próximas partidas, rode `npm start` na pasta do projeto.
 
 **Só tem um celular?** O anfitrião usa **+ Sem celular** para cadastrar cada pessoa. Depois, toca em **Escrever** ao lado do nome e passa o aparelho para ela preencher a lista.
 
-**Quem joga primeiro?** O Azul começa. Com **Seguir a ordem do time** ativado, o jogo escolhe a próxima pessoa da lista. Arraste os nomes pela alça ⠿ ou use **••• → Subir na ordem / Descer na ordem**. Com a opção desligada, dá para escolher o nome em **Vez de** antes de cada turno.
+**Quem joga primeiro?** O Azul começa. Com **Seguir a ordem do time** ativado, o PottAISE! escolhe a próxima pessoa da lista. Arraste os nomes pela alça ⠿ ou use **••• → Subir na ordem / Descer na ordem**. Com a opção desligada, dá para escolher o nome em **Vez de** antes de cada turno.
 
 ## Como jogar
 
