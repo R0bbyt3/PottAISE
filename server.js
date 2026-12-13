@@ -23,6 +23,7 @@ ips.sort(
 );
 const links = ips.map((ip) => "http://" + ip + ":" + port);
 const files = {
+  "/logo.svg": "logo.svg",
   "/": "index.html",
   "/app.js": "app.js",
   "/style.css": "style.css",
@@ -41,6 +42,7 @@ for (const [name, weight] of [
     "-normal.woff2";
 }
 const types = {
+  svg: "image/svg+xml",
   html: "text/html",
   js: "text/javascript",
   css: "text/css",

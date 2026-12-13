@@ -40,7 +40,7 @@ Nas próximas partidas, execute apenas `npm start` na pasta do projeto. Para rod
 2. Quem vai controlar a partida deve escanear o QR Code primeiro, digitar o nome e tocar em **Entrar na sala**. A primeira pessoa a entrar recebe a estrela de **Anfitrião**.
 3. No celular do anfitrião, escolha quantas palavras cada pessoa envia e quanto dura cada turno. O padrão é de **5 palavras e 45 segundos**.
 4. Os demais jogadores entram pelo mesmo QR Code. Todos podem tocar em **Escrever palavras** ao mesmo tempo. Preencham os campos em segredo e toquem em **Salvar**. Se alguém já enviou “café”, o jogo também recusa “CAFE” e indica qual campo trocar.
-5. Confira os times **Azul** e **Vermelho**. Use **Sortear times** ou **Trocar time** no nome de uma pessoa. Cada lado precisa de pelo menos dois jogadores.
+5. Confira os times **Azul** e **Vermelho**. Use **Sortear times** ou **••• → Trocar time** ao lado do nome. Cada lado precisa de pelo menos dois jogadores.
 6. Quando todos tiverem enviado as palavras, toque em **Começar partida**. Os outros celulares já podem ser guardados.
 
 <p align="center">
@@ -86,6 +86,6 @@ O grupo confere as pistas e decide se o acerto valeu. No fim de cada rodada, o j
 ## Se algo der errado
 
 - **O celular não abre a sala.** Confira o Wi-Fi e digite no navegador do celular o endereço abaixo do QR Code. Se houver várias opções, selecione no painel o IP do Wi-Fi do notebook. Redes de convidados podem impedir a comunicação entre aparelhos.
-- **O celular do anfitrião travou.** No painel do notebook, escolha outro jogador conectado e clique em **Tornar anfitrião**. No celular, a mesma opção fica em **Gerenciar partida** durante o jogo.
-- **Alguém entrou duas vezes.** Na sala de espera, use **Remover** no cadastro extra. Durante a partida, **Voltar à sala** mantém os times e as palavras, mas reinicia o placar na próxima partida.
+- **O celular do anfitrião travou.** No painel do notebook, escolha outro jogador conectado e clique em **••• → Tornar anfitrião**. No celular, a mesma opção fica em **Gerenciar partida** durante o jogo.
+- **Alguém entrou duas vezes.** Na sala de espera, use **••• → Remover** no cadastro extra. Durante a partida, **Voltar à sala** mantém os times e as palavras, mas reinicia o placar na próxima partida.
 - **Querem começar do zero.** Use **Limpar sala**. Fechar o servidor também apaga os jogadores, as palavras e o placar. A sala fica apenas na memória do notebook.

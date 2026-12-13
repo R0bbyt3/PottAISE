@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pote!">
+  <g transform="rotate(-7 32 32)">
+    <path fill="#fff7e9" d="M13 20 10 9q-.6-2 2-2.5L29 3q2-.4 2.5 2l3 15Z"/>
+    <path fill="#ff464f" d="m35 20 7-13q1-2 3-1l11 6q2 1 1 3l-3 5Z"/>
+    <path fill="#ff464f" d="M6 24q0-1 2-1h48q2 0 2 1v4q0 2-3 2h-2c12 21-2 31-21 31S-1 51 11 30H9q-3 0-3-2Z"/>
+    <path stroke="#100f10" stroke-width="4" stroke-linecap="round" d="M21 39v4m21-4v4m-16 5q6 7 12 0M17 13l9-2"/>
+  </g>
+</svg>

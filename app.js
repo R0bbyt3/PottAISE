@@ -5,8 +5,8 @@ const teams = ["Azul", "Vermelho"];
 const rounds = ["Descrição", "Uma palavra", "Mímica"];
 const rules = [
   "Explique sem dizer a palavra ou sinônimos.",
-  "Dê uma única palavra como pista.",
-  "Use só gestos, sem emitir sons.",
+  "Dê uma só palavra como pista.",
+  "Só gestos, sem sons.",
 ];
 const esc = (s) =>
   String(s)
@@ -55,14 +55,16 @@ async function sync(action, id, value) {
       return;
     }
     if (action) {
+      const menu = $('.more[aria-expanded="true"]');
+      if (menu) toggleMenu(menu);
       dialog.close();
       $("aside").hidden = true;
     }
     state = data;
     $("#status").textContent = state.admin
-      ? "Painel do notebook"
+      ? "Painel"
       : state.host
-        ? "★ Você é anfitrião"
+        ? "★ Anfitrião"
         : state.me
           ? state.players.find((p) => p.id === state.me).name
           : "Sala local";
@@ -92,26 +94,31 @@ function qr() {
   const links = state.links;
   if (!links.length)
     return "<section>Conecte o notebook ao Wi-Fi e reinicie o servidor.</section>";
-  return `<section class="poster"><small>01 / ENTRADA</small><h1>ENTRE NO<br>POTE!</h1><img width="240" height="240" src="/qr/${network}" alt="QR Code da sala"><p>Na mesma rede Wi-Fi, escaneie o código com o celular.</p>${links.length > 1 ? '<select aria-label="Endereço da rede" id="network">' + links.map((l, i) => `<option ${i === network ? "selected" : ""} value="${i}">${l}</option>`).join("") + "</select>" : esc(links[0])}</section>`;
+  return `<section class="poster"><h1>ENTRE NO<br>POTE!</h1><img width="240" height="240" src="/qr/${network}" alt="QR Code da sala"><p>Escaneie no mesmo Wi-Fi.</p>${links.length > 1 ? '<select aria-label="Endereço da rede" id="network">' + links.map((l, i) => `<option ${i === network ? "selected" : ""} value="${i}">${l}</option>`).join("") + "</select>" : esc(links[0])}</section>`;
+}
+function playerRow(p) {
+  const { admin, host, hostId, me, phase, limit } = state;
+  const lobby = phase === "lobby";
+  const actions = [];
+  if (host || admin) {
+    if (lobby) actions.push(btn("swap", "Trocar time", p.id));
+    if (!p.shared && p.id !== hostId)
+      actions.push(btn("transfer", "Tornar anfitrião", p.id));
+    if (lobby) actions.push(btn("remove", "Remover", p.id, "danger"));
+  }
+  const name = esc(p.name);
+  return `<article><div class="player">
+ <div>${p.id === hostId ? '<em aria-label="Anfitrião">★</em> ' : ""}${name}${me === p.id ? " <span>(você)</span>" : ""}</div>
+ ${lobby ? `<span class="${p.count === limit ? "done" : ""}">${p.count === limit ? "✓" : p.count + "/" + limit}</span>` : ""}
+ ${host && p.shared && lobby ? btn("write", p.count ? "Editar" : "Escrever", p.id) : ""}
+ ${actions.length ? `<button type="button" class="more" aria-label="Opções de ${name}" aria-expanded="false" data-action="more" data-id="${p.id}">•••</button>` : ""}
+ </div>${actions.length ? `<div class="actions" hidden>${actions.join("")}</div>` : ""}</article>`;
 }
 function roster() {
-  const { players, limit, admin, host, hostId, me, phase } = state;
-  const manage = admin || host;
-  const lobby = phase === "lobby";
   return teams
-    .map((t, i) => {
-      const group = players.filter((p) => p.team === i);
-      return `<section class="team t${i}"><h3>${t} <span>· ${group.length}</span></h3>${
-        group
-          .map(
-            (
-              p,
-            ) => `<article><div><b>${esc(p.name)}</b> ${me === p.id ? "(você)" : ""} ${p.id === hostId ? "<em>★ Anfitrião</em>" : p.shared ? " · compartilhado" : ""}</div>
- ${lobby ? "<span>" + p.count + "/" + limit + " palavras</span>" : ""}
- ${manage ? '<div class="actions">' + (host && p.shared && lobby ? btn("write", "Escrever", p.id) : "") + (lobby ? btn("swap", "Trocar time", p.id) : "") + (!p.shared && hostId !== p.id ? btn("transfer", "Tornar anfitrião", p.id) : "") + (lobby ? btn("remove", "Remover", p.id) : "") + "</div>" : ""}</article>`,
-          )
-          .join("") || "<p>Aguardando jogadores…</p>"
-      }</section>`;
+    .map((team, i) => {
+      const group = state.players.filter((p) => p.team === i);
+      return `<section class="team t${i}"><h3>${team} <span>· ${group.length}</span></h3>${group.map(playerRow).join("") || "<p>Aguardando jogadores…</p>"}</section>`;
     })
     .join("");
 }
@@ -122,18 +129,18 @@ function lobby() {
   const { admin, host, words, limit, players } = state;
   const ready = players.filter((p) => p.count === limit).length;
   return `<div class="layout">${admin ? qr() : ""}<div class="column">
- <small>SALA DE ESPERA</small><h2>${players.length ? players.length + " na sala" : "Monte os times"}</h2>
- ${!admin ? `<section><h3>Seu pote · ${words.length}/${limit}</h3><p>${words.length === limit ? "Tudo certo! Suas palavras estão guardadas." : "Só você vê o que escrever."}</p>${btn("write", words.length ? "Editar palavras" : "Escrever palavras", "", "primary")}</section>` : ""}
+ <h2>${players.length ? players.length + " na sala" : "Monte os times"}</h2>
+ ${!admin ? btn("write", (words.length === limit ? "✓ Editar palavras" : "Escrever palavras") + " · " + words.length + "/" + limit, "", words.length === limit ? "" : "primary") : ""}
  ${
    admin || host
-     ? `<div class="row">${options("limit", "Palavras por pessoa", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])}${options("seconds", "Segundos por turno", [15, 30, 45, 60, 90])}</div>
+     ? `<div class="row">${options("limit", "Palavras por pessoa", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])}${options("seconds", "Turno (s)", [15, 30, 45, 60, 90])}</div>
  <div class="row">${btn("shuffle", "Sortear times")}${host ? btn("guest", "+ Sem celular") : ""}</div>`
      : ""
  }
  ${!players.length ? "<p>O primeiro a entrar pelo celular será o anfitrião.</p>" : ""}
  ${roster()}
- <p>${ready} de ${players.length} com palavras prontas · Mínimo de 2 por time</p>
- ${admin || host ? (host ? btn("start", "Começar partida →", "", "primary") : "") + btn("reset", "Limpar sala", "", "plain") : "Aguarde o anfitrião começar."}</div></div>`;
+ ${players.length ? `<p class="progress">${ready} de ${players.length} prontos${teams.some((_, i) => players.filter((p) => p.team === i).length < 2) ? " · Mínimo de 2 por time" : ""}</p>` : ""}
+ ${admin || host ? (host ? btn("start", "Começar partida →", "", "primary") : "") + btn("reset", "Limpar sala", "", "plain") : "Aguardando o anfitrião…"}</div></div>`;
 }
 function match() {
   const {
@@ -155,7 +162,7 @@ function match() {
   } = state;
   if (!host && !admin)
     return (
-      '<div class="column"><h2>Já começou!</h2><p>Pode guardar o celular. A partida segue no aparelho de ' +
+      '<div class="column"><h2>Já começou!</h2><p>Joguem no celular de ' +
       esc(players.find((p) => p.id === state.hostId)?.name) +
       ".</p></div>"
     );
@@ -189,20 +196,31 @@ function match() {
  }
  ${review ? btn("next", left ? "Próximo jogador →" : round === 2 ? "Ver resultado →" : "Próxima rodada →", "", "primary") : ""}
  <div class="row">${hits ? btn("undo", "↶ Voltar") : ""}${btn("restart", "Reiniciar")}</div>
- ${hits ? "<p>Último acerto · " + esc(last) + "</p>" : ""}`;
+ ${hits ? "<p>Último · " + esc(last) + "</p>" : ""}`;
   }
-  return `<div class="column match"><div class="score"><b class="t0">Azul ${score[0]}</b><span>×</span><b class="t1">${score[1]} Vermelho</b></div>
- <small>${end ? "PLACAR FINAL" : `0${round + 1} / 03 · ${rounds[round]} · ${left} no pote`}</small>
+  return `<div class="column match"><div class="score"><b class="t0">Azul</b><strong class="t0">${score[0]}</strong><span>×</span><strong class="t1">${score[1]}</strong><b class="t1">Vermelho</b></div>
+ <small>${end ? "PLACAR FINAL" : `${phase === "ready" ? "Rodada " + (round + 1) + " de 3" : rounds[round]} · ${left} no pote`}</small>
  ${body}
  <details ${end || admin ? "open" : ""}><summary>Gerenciar partida</summary>${btn("back", "Voltar à sala")}${btn("reset", "Limpar sala", "", "plain")}${roster()}</details></div>`;
 }
+function toggleMenu(button) {
+  const menu = button.closest("article").querySelector(".actions");
+  menu.hidden = !menu.hidden;
+  button.setAttribute("aria-expanded", String(!menu.hidden));
+}
 function render() {
+  const openMenu = $('.more[aria-expanded="true"]')?.dataset.id;
+  const managing = $("details")?.open;
+
   $("main").innerHTML =
     !state.me && !state.admin
-      ? `<form id="join" class="column"><small>JOGO DE PALAVRAS</small><h1>BORA<br><em>JOGAR?</em></h1><label>Seu nome<input required name="player" maxlength="22" placeholder="Como te chamam?" autocomplete="off"></label><button class="primary">Entrar na sala →</button><p>Use o mesmo Wi-Fi do notebook.</p></form>`
+      ? `<form id="join" class="column"><h1>BORA<br><em>JOGAR?</em></h1><label>Seu nome<input required name="player" maxlength="22" placeholder="Nome ou apelido" autocomplete="off"></label><button class="primary">Entrar na sala →</button></form>`
       : state.phase === "lobby"
         ? lobby()
         : match();
+  const button = openMenu && $(`.more[data-id="${openMenu}"]`);
+  if (button) toggleMenu(button);
+  if (managing && $("details")) $("details").open = true;
   clock();
 }
 function clock() {
@@ -210,6 +228,7 @@ function clock() {
   if (timer) {
     const n = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
     timer.textContent = n + "s";
+    timer.classList.toggle("urgent", n <= 5);
     if ($(".big")) $(".big").disabled = !n;
   }
 }
@@ -217,6 +236,11 @@ document.onclick = (e) => {
   const a = e.target.dataset.action;
   if (!a) return;
   const id = e.target.dataset.id;
+  if (a === "more") {
+    const current = $('.more[aria-expanded="true"]');
+    if (current && current !== e.target) toggleMenu(current);
+    return toggleMenu(e.target);
+  }
   if (a === "close") return dialog.close();
   if (a === "write" || a === "guest") {
     editing = id;
@@ -229,7 +253,7 @@ document.onclick = (e) => {
     return;
   }
   const prompts = {
-    restart: "Desfazer os acertos deste turno e voltar à escolha de jogador?",
+    restart: "Reiniciar o turno e desfazer seus acertos?",
     reset: "Apagar todos os jogadores, palavras e placar?",
     back: "Encerrar a partida e zerar o placar? Os times e palavras ficam.",
     remove: "Remover jogador e suas palavras?",
