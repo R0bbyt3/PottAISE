@@ -1,4 +1,4 @@
-<p align="center"><img src="logo.svg" width="144" alt="Tubarão sorridente dentro do pote de palavras"></p>
+<p align="center"><img src="logo.svg" width="144" alt="Potinho com barbatana, dentinho e papel de palavras"></p>
 
 # PottAISE!
 

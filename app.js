@@ -109,7 +109,7 @@ function qr() {
   const links = state.links;
   if (!links.length)
     return "<section>Conecte o notebook ao Wi-Fi e reinicie o servidor.</section>";
-  return `<section class="poster"><h1>PottAISE!</h1><img width="240" height="240" src="/qr/${network}" alt="QR Code da sala"><p>Escaneie no mesmo Wi-Fi.</p>${links.length > 1 ? '<select aria-label="Endereço da rede" id="network">' + links.map((l, i) => `<option ${i === network ? "selected" : ""} value="${i}">${l}</option>`).join("") + "</select>" : esc(links[0])}</section>`;
+  return `<section class="poster"><h1>Pott<em>AISE!</em></h1><img width="240" height="240" src="/qr/${network}" alt="QR Code da sala"><p>Escaneie no mesmo Wi-Fi.</p>${links.length > 1 ? '<select aria-label="Endereço da rede" id="network">' + links.map((l, i) => `<option ${i === network ? "selected" : ""} value="${i}">${l}</option>`).join("") + "</select>" : esc(links[0])}</section>`;
 }
 function playerRow(p) {
   const { admin, host, hostId, me, phase, limit } = state;
@@ -232,7 +232,7 @@ function render() {
   $("main").innerHTML =
     !state.me && !state.admin
       ? `<form id="join" class="column">
-      <div class="welcome"><img src="/logo.svg" alt="Tubarão no pote" width="148" height="148"><h1>Pott<em>AISE!</em></h1></div>
+      <div class="welcome"><img src="/logo.svg" alt="Potinho tubarão" width="148" height="148"><h1>Pott<em>AISE!</em></h1></div>
       ${state.phase === "lobby" ? '<label>Seu nome<input required name="player" maxlength="22" placeholder="Nome ou apelido" autocomplete="off"></label><button class="primary">Entrar na sala →</button>' : "<p>Partida em andamento</p>"}
       ${btn("resume", "Já estou jogando", "", "return")}</form>`
       : state.phase === "lobby"

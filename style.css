@@ -117,8 +117,8 @@ dialog {
   border-radius: 18px;
 }
 .poster {
-  background: var(--accent);
-  color: #071c39;
+  background: #368ad4;
+  color: #000;
   text-align: center;
   padding: 35px;
   position: sticky;
@@ -455,8 +455,9 @@ aside {
   font-style: italic;
   font-size: clamp(60px, 18vw, 84px);
 }
-.poster {
-  background: linear-gradient(155deg, #92d8ff, #459fe6);
+.poster h1 em {
+  color: #fff;
+  font-style: inherit;
 }
 .poster h1 {
   font-size: clamp(54px, 8vw, 78px);
