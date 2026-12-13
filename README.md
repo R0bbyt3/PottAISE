@@ -1,103 +1,126 @@
-<p align="center"><img src="logo.svg" width="144" alt="Potinho com barbatana, dentinho e papel de palavras"></p>
+<p align="center"><img src="logo.svg" width="105" alt="Mascote do PottAISE!, um potinho com barbatana"></p>
+<h1 align="center">PottAISE!</h1>
+<p align="center"><strong>4 ou mais pessoas · 2 times · 3 rodadas · 1 celular durante a partida</strong></p>
 
-# PottAISE!
+O **PottAISE!** é um jogo presencial de adivinhação. Cada pessoa coloca palavras secretas no pote. Os times Azul e Vermelho tentam acertar as mesmas palavras três vezes, com uma regra diferente a cada rodada.
 
-**Um jogo de palavras presencial para dois times e pelo menos quatro pessoas.**
+| Rodada | Como dar a pista | Se a palavra for **bicicleta** |
+| --- | --- | --- |
+| 1 · Descrição | Explique sem dizer a palavra nem seus sinônimos. | “Tem duas rodas e você pedala para andar.” |
+| 2 · Uma palavra | Diga uma única palavra. | “Pedal.” |
+| 3 · Mímica | Use só gestos, sem fazer sons. | Segure um guidão imaginário e pedale. |
 
-Como você faria seu time adivinhar “bicicleta” usando só gestos? No PottAISE!, vocês já terão encontrado essa palavra duas vezes antes de chegar à mímica. Primeiro vale descrever, depois só cabe uma palavra de pista. Na terceira rodada, é hora de lembrar das dicas e improvisar.
+**Cada acerto vale um ponto.** O turno é a vez de uma pessoa dar pistas. Os times alternam turnos até esvaziar o pote. Aí termina a rodada e as palavras voltam embaralhadas. Vence quem somar mais pontos após a mímica.
 
-Cada pessoa escreve **5 palavras secretas** no celular. O jogo evita repetições, sorteia os times, controla os **45 segundos** de cada turno e soma os pontos. O notebook mostra o QR Code e mantém a sala no Wi-Fi. Durante a partida, **só o celular do anfitrião passa de mão em mão**.
+[Instalação](#instalação) · [Sala e times](#sala-e-times) · [Como jogar](#como-jogar) · [Resultados](#resultados) · [Ajuda](#ajuda)
 
-[Instalação](#1-abrir-a-sala-no-notebook) · [Preparação](#2-montar-os-times-e-encher-o-pote) · [Regras](#3-jogar-as-três-rodadas) · [Ajuda](#se-algo-der-errado)
+## Instalação
 
-## 1. Abrir a sala no notebook
+Você precisa de um notebook com [Node.js](https://nodejs.org/pt) 20 ou superior e pelo menos um celular na mesma rede Wi-Fi. Todos jogam pelo navegador. A primeira instalação das dependências precisa de internet.
 
-1. Instale o [Node.js](https://nodejs.org/pt) na versão LTS, 20 ou superior.
-2. No GitHub, clique em **Code → Download ZIP** e extraia a pasta.
-3. **No Windows**, abra `Iniciar.bat`. **No macOS ou Linux**, abra o terminal na pasta extraída e execute `sh Iniciar.command`.
-4. Na primeira execução, aguarde a instalação das dependências. Essa etapa precisa de internet. Depois, basta a rede local.
-5. Deixe o notebook ligado e o terminal aberto. Se o painel não abrir automaticamente, acesse [http://127.0.0.1:3456/painel](http://127.0.0.1:3456/painel) no notebook.
+1. [Baixe o projeto em ZIP](https://github.com/R0bbyt3/PottAISE/archive/refs/heads/main.zip) e extraia a pasta.
+2. No **Windows**, abra `Iniciar.bat`. No **Linux ou macOS**, abra o terminal na pasta extraída e execute `sh Iniciar.command`.
+3. Deixe o terminal aberto. Se o painel não aparecer, abra [127.0.0.1:3456/painel](http://127.0.0.1:3456/painel) no notebook.
 
 <details>
-<summary>Prefere usar Git e o terminal?</summary>
+<summary>Instalar pelo terminal com Git</summary>
 
 ```bash
-git clone https://github.com/R0bbyt3/JoguinhoHype.git
-cd JoguinhoHype
+git clone https://github.com/R0bbyt3/PottAISE.git
+cd PottAISE
 npm ci
 npm start
 ```
 
-Nas próximas partidas, execute apenas `npm start` na pasta do projeto. Para rodar os testes, use `npm test`.
+Nas próximas partidas, rode `npm start` na pasta do projeto.
 
 </details>
 
-![Painel do notebook com QR Code e configuração da sala](docs/painel.png)
+![Painel do notebook com QR Code, configurações e times](docs/painel.png)
 
-> O QR Code da imagem é um exemplo. Escaneie o que aparecer no seu notebook.
+> Escaneie o QR Code que aparece no **seu notebook**. A imagem acima é um exemplo.
 
-## 2. Montar os times e encher o pote
+## Sala e times
 
-1. Conecte os celulares ao mesmo Wi-Fi do notebook. Use uma rede de confiança.
-2. Quem vai controlar a partida deve escanear o QR Code primeiro, digitar o nome e tocar em **Entrar na sala**. A primeira pessoa a entrar recebe a estrela de **Anfitrião**.
-3. No celular do anfitrião, escolha quantas palavras cada pessoa envia e quanto dura cada turno. O padrão é de **5 palavras e 45 segundos**.
-4. Os demais jogadores entram pelo mesmo QR Code. Todos podem tocar em **Escrever palavras** ao mesmo tempo. Preencham os campos em segredo e toquem em **Salvar**. Se alguém já enviou “café”, o jogo também recusa “CAFE” e indica qual campo trocar.
-5. Confira os times **Azul** e **Vermelho**. Use **Sortear times** ou **••• → Trocar time** ao lado do nome. Cada lado precisa de pelo menos dois jogadores.
-6. Quando todos tiverem enviado as palavras, toque em **Começar partida**. Os outros celulares já podem ser guardados.
-
-<p align="center">
-  <img src="docs/entrada.png" width="29%" alt="Entrada pelo celular com campo para o nome">
-  <img src="docs/palavras.png" width="29%" alt="Cadastro das cinco palavras secretas">
-  <img src="docs/sala.png" width="29%" alt="Configuração de tempo, jogadores e times no celular do anfitrião">
-</p>
-
-**Só tem um celular?** Entre como anfitrião e use **+ Sem celular** para cadastrar cada pessoa. Toque em **Escrever** ao lado do nome e passe o aparelho para ela preencher e salvar as palavras em segredo.
-
-### Editar seu nome ou voltar à partida
-
-- **Editar nome.** Toque no seu nome ao lado do lápis no topo da tela, edite e salve. Para quem entrou sem celular, o anfitrião pode usar **••• → Editar nome**.
-- **Mesmo navegador.** Abra o mesmo endereço com os cookies ativos. Sua vaga é recuperada automaticamente enquanto a sala estiver aberta.
-- **Outro aparelho ou navegador.** Na tela de entrada, toque em **Já estou jogando** e selecione seu nome. O novo aparelho assume a vaga, com o mesmo time, palavras, pontos e função de anfitrião.
+1. **Entre pelo celular.** Escaneie o QR Code, digite seu nome e toque em **Entrar na sala**. A primeira pessoa a entrar vira anfitriã e recebe uma estrela ★.
+2. **Configure a partida.** O anfitrião ou quem estiver no painel pode ajustar a quantidade de palavras por pessoa (1 a 10) e o tempo do turno (15, 30, 45, 60 ou 90 segundos). O padrão é **5 palavras e 45 segundos**.
+3. **Encham o pote.** Todos podem tocar em **Escrever palavras** ao mesmo tempo e salvar suas listas em segredo. O jogo indica qual palavra trocar se houver repetição, inclusive entre “café” e “CAFE”.
+4. **Formem os times.** Cada pessoa pode tocar em **Trocar de time**. O anfitrião também pode usar **Sortear times** ou **••• → Trocar time**. São necessárias pelo menos duas pessoas de cada lado.
+5. Quando todos estiverem prontos, o anfitrião toca em **Começar partida**. A partir daí, basta passar o celular dele para quem vai dar as pistas.
 
 <p align="center">
-  <img src="docs/nome.png" width="33%" alt="Edição do nome com o nome atual selecionado">
+  <img src="docs/entrada.png" width="31%" alt="Entrada com nome ou apelido">
+  <img src="docs/palavras.png" width="31%" alt="Lista de palavras secretas">
+  <img src="docs/sala.png" width="31%" alt="Sala do anfitrião com times, ordem e jogadores prontos">
 </p>
 
-## 3. Jogar as três rodadas
+**Só tem um celular?** O anfitrião usa **+ Sem celular** para cadastrar cada pessoa. Depois, toca em **Escrever** ao lado do nome e passa o aparelho para ela preencher a lista.
 
-Um **turno** é a vez de uma pessoa dar pistas ao seu time. Uma **rodada** reúne quantos turnos forem necessários para acertar todas as palavras do pote.
+**Quem joga primeiro?** O Azul começa. Com **Seguir a ordem do time** ativado, o jogo escolhe a próxima pessoa da lista. Arraste os nomes pela alça ⠿ ou use **••• → Subir na ordem / Descer na ordem**. Com a opção desligada, dá para escolher o nome em **Vez de** antes de cada turno.
 
-Imagine que a palavra na tela seja **bicicleta**.
+## Como jogar
 
-| Rodada | O que pode fazer | Exemplo de pista |
-| --- | --- | --- |
-| 1 · Descrição | Explique sem dizer a palavra nem seus sinônimos. | “Tem duas rodas e você pedala para andar.” |
-| 2 · Uma palavra | Diga uma única palavra como pista. | “Pedal.” |
-| 3 · Mímica | Use gestos, sem falar nem fazer sons. | Finja segurar um guidão e pedalar. |
+| Antes do turno | Durante o turno | Quando o tempo acaba |
+| :---: | :---: | :---: |
+| <img src="docs/turno.png" width="245" alt="Regra da rodada e jogador da vez"> | <img src="docs/jogo.png" width="245" alt="Palavra secreta e cronômetro"> | <img src="docs/tempo.png" width="245" alt="Fim do turno com a última palavra oculta"> |
+| Confira a regra e passe o celular. Quem dá as pistas toca em **Começar**. | Só quem dá pistas vê a tela. Toque em **Acertou** para somar um ponto e avançar. | Confira o último acerto e toque em **Próximo jogador** para trocar de time. |
 
-O grupo confere as pistas e decide se o acerto valeu. Cada acerto soma um ponto. Vence o time com mais pontos ao fim das três rodadas. No fim de cada rodada, o jogo embaralha novamente **as mesmas palavras**. Vale lembrar das pistas anteriores!
+- **Passar turno** encerra a vez imediatamente e mantém os pontos conquistados. A palavra em aberto continua no pote.
+- **Voltar** desfaz o último acerto e recupera a palavra. **Reiniciar** desfaz todos os acertos do turno e volta à escolha de jogador.
+- **Revelar última palavra** permite conferir a resposta em segredo. Se o time acertou antes do fim, mas faltou registrar, toque em **Contar última palavra**.
 
-### Passo a passo de um turno
+## Resultados
 
-1. O Azul começa. Em **Quem vai jogar?**, confira o nome sugerido ou selecione outra pessoa do time da vez.
-2. Passe o celular para essa pessoa. Só ela deve ver a tela. Quando estiver pronta, ela toca em **Começar**.
-3. O time tenta adivinhar em voz alta. A cada acerto, quem dá as pistas toca em **Acertou**. O time ganha um ponto e a próxima palavra aparece imediatamente.
-4. Marcou por engano? **Voltar** retira o ponto e traz a palavra de volta. **Reiniciar** desfaz todos os acertos daquele turno e volta à escolha do jogador.
-5. Quando aparecer **Tempo!**, pare de dar pistas. Se o time acertou antes do fim e faltou tocar no botão, use **Contar última palavra**. Caso contrário, deixe a palavra no pote.
-6. Toque em **Próximo jogador** e passe o celular ao outro time. O jogo sugere o próximo nome na rotação.
-7. Quando o pote esvaziar, toque em **Ver resumo da rodada**. Alterne entre **Por time** e **Por jogador** para ver os acertos, depois avance para a próxima rodada. Depois da mímica, toque em **Ver resultado** para ver o vencedor e as estatísticas da partida.
+Quando o pote esvaziar, toque em **Ver resumo da rodada** e depois em **Próxima rodada**. Ao terminar a mímica, toque em **Ver resultado**.
 
 <p align="center">
-  <img src="docs/turno.png" width="30%" alt="Escolha de quem dará as pistas pelo Azul">
-  <img src="docs/jogo.png" width="30%" alt="Turno com cronômetro e botões Acertou, Voltar e Reiniciar">
-  <img src="docs/tempo.png" width="30%" alt="Fim do tempo com opção de contar a última palavra antes de avançar">
+  <img src="docs/resumo.png" width="31%" alt="Resumo da primeira rodada">
+  <img src="docs/resultado.png" width="31%" alt="Resultado final por time e rodada">
+  <img src="docs/jogadores.png" width="31%" alt="Acertos e turnos de cada jogador">
 </p>
 
-**Exemplo de pontuação.** Com quatro pessoas e cinco palavras por pessoa, o pote tem 20 palavras. Ao fim das três rodadas, os dois times terão somado 60 pontos juntos. Se cada time fizer 30, a partida termina empatada.
+Na partida acima, quatro pessoas escreveram cinco palavras cada. Foram 20 pontos por rodada e 60 no total. O Azul recuperou os dois pontos de diferença na mímica e empatou em 30 a 30.
 
-## Se algo der errado
+**Por time** mostra a pontuação de cada equipe. **Por jogador** mostra quantos turnos cada pessoa conduziu e quantas palavras o time acertou enquanto ela dava as pistas.
 
-- **O celular não abre a sala.** Confira o Wi-Fi e digite no navegador do celular o endereço abaixo do QR Code. Se houver várias opções, selecione no painel o IP do Wi-Fi do notebook. Redes de convidados podem impedir a comunicação entre aparelhos.
-- **O celular do anfitrião travou.** No painel do notebook, escolha outro jogador conectado e clique em **••• → Tornar anfitrião**. No celular, a mesma opção fica em **Gerenciar partida** durante o jogo.
-- **Alguém entrou duas vezes.** Na sala de espera, use **••• → Remover** no cadastro extra. Durante a partida, **Voltar à sala** mantém os times e as palavras, mas reinicia o placar na próxima partida.
-- **Querem começar do zero.** Use **Limpar sala**. Fechar o servidor também apaga os jogadores, as palavras e o placar. A sala fica apenas na memória do notebook.
+## Ajuda
+
+<details>
+<summary>Como editar meu nome ou voltar à partida?</summary>
+
+Na sala, toque no lápis ao lado do seu nome. Para participantes sem celular, o anfitrião usa **••• → Editar nome**.
+
+No mesmo navegador, reabra o endereço da sala com os cookies ativos. Em outro aparelho, toque em **Já estou jogando** e escolha seu nome. A vaga passa para o novo aparelho com o mesmo time, palavras e função de anfitrião. Como a seleção é feita pelo nome, compartilhe o acesso apenas com o grupo.
+
+<p align="center">
+  <img src="docs/nome.png" width="32%" alt="Edição do nome">
+  <img src="docs/retorno.png" width="32%" alt="Escolha do nome para retomar a vaga">
+</p>
+
+</details>
+
+<details>
+<summary>O celular não conecta ou o anfitrião ficou sem bateria</summary>
+
+Confira se todos estão na mesma rede. Se houver vários endereços no painel, escolha o IP do Wi-Fi do notebook e digite o endereço abaixo do QR Code no navegador do celular. Redes de convidados podem bloquear a comunicação entre aparelhos.
+
+Para passar o controle a outro participante conectado, abra **••• → Tornar anfitrião** no painel. No celular do anfitrião, essa opção também fica em **Gerenciar partida**.
+
+</details>
+
+<details>
+<summary>Como jogar de novo ou limpar a sala?</summary>
+
+**Voltar à sala** zera o resultado e conserva os times e as palavras. Na sala de espera, **••• → Remover** exclui um cadastro extra. **Limpar sala** apaga tudo. A sala fica na memória do notebook e também é apagada ao encerrar o servidor.
+
+</details>
+
+<details>
+<summary>Como o projeto funciona?</summary>
+
+- [server.js](server.js) serve o painel, gera o QR Code e recebe as ações dos celulares pela rede local.
+- [game.js](game.js) controla jogadores, palavras, ordem dos turnos, pontuação e estatísticas.
+- [index.html](index.html), [app.js](app.js) e [style.css](style.css) compõem a interface do navegador.
+- [game.test.js](game.test.js) reúne os testes das regras. Execute com `npm test`.
+
+</details>
