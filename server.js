@@ -71,7 +71,7 @@ const server = http.createServer(async (req, res) => {
       if (!token)
         res.setHeader(
           "Set-Cookie",
-          "pote=" + randomUUID() + "; Path=/; HttpOnly; SameSite=Strict",
+          "pote=" + randomUUID() + "; Path=/; Max-Age=604800; HttpOnly; SameSite=Lax",
         );
       return send(
         fs.readFileSync(__dirname + "/" + file),

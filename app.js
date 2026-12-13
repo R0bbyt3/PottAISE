@@ -61,26 +61,41 @@ async function sync(action, id, value) {
       $("aside").hidden = true;
     }
     state = data;
-    $("#status").textContent = state.admin
-      ? "Painel"
-      : state.host
-        ? "★ Anfitrião"
-        : state.me
-          ? state.players.find((p) => p.id === state.me).name
-          : "Sala local";
+    const self = state.players.find((p) => p.id === state.me);
+    const status = $("#status");
+    if (self && !state.admin) {
+      if (!status.querySelector("button"))
+        status.innerHTML =
+          '<button type="button" aria-label="Editar meu nome" data-action="rename"><span></span> ✎</button>';
+      status.querySelector("span").textContent =
+        (state.host ? "★ " : "") + self.name;
+      status.querySelector("button").title = state.host
+        ? "Anfitrião · Editar nome"
+        : "Editar nome";
+    } else status.textContent = state.admin ? "Painel" : "Sala local";
     deadline = Date.now() + state.remaining;
     const next = JSON.stringify({ ...data, remaining: 0 });
     if (snapshot !== next) {
       snapshot = next;
+      const mode = $("dialog form").dataset.mode;
+      if (dialog.open) {
+        if (
+          mode === "resume"
+            ? state.me
+            : !state.me ||
+              (editing && !state.host) ||
+              (mode !== "rename" &&
+                (state.phase !== "lobby" || editingLimit !== state.limit))
+        )
+          dialog.close();
+      }
       if (
-        dialog.open &&
-        (state.phase !== "lobby" ||
-          editingLimit !== state.limit ||
-          !state.me ||
-          (editing && !state.host))
+        state.me ||
+        panel ||
+        !$("#join") ||
+        Boolean($("#join input")) !== (state.phase === "lobby")
       )
-        dialog.close();
-      if (state.me || panel || !$("#join")) render();
+        render();
     }
   } catch {
     if (seq === sequence) $("#status").textContent = "Reconectando…";
@@ -94,12 +109,14 @@ function qr() {
   const links = state.links;
   if (!links.length)
     return "<section>Conecte o notebook ao Wi-Fi e reinicie o servidor.</section>";
-  return `<section class="poster"><h1>ENTRE NO<br>POTE!</h1><img width="240" height="240" src="/qr/${network}" alt="QR Code da sala"><p>Escaneie no mesmo Wi-Fi.</p>${links.length > 1 ? '<select aria-label="Endereço da rede" id="network">' + links.map((l, i) => `<option ${i === network ? "selected" : ""} value="${i}">${l}</option>`).join("") + "</select>" : esc(links[0])}</section>`;
+  return `<section class="poster"><h1>PottAISE!</h1><img width="240" height="240" src="/qr/${network}" alt="QR Code da sala"><p>Escaneie no mesmo Wi-Fi.</p>${links.length > 1 ? '<select aria-label="Endereço da rede" id="network">' + links.map((l, i) => `<option ${i === network ? "selected" : ""} value="${i}">${l}</option>`).join("") + "</select>" : esc(links[0])}</section>`;
 }
 function playerRow(p) {
   const { admin, host, hostId, me, phase, limit } = state;
   const lobby = phase === "lobby";
   const actions = [];
+  if (admin) actions.push(btn("issue", "Gerar código", p.id));
+  if (host && p.shared) actions.push(btn("rename", "Editar nome", p.id));
   if (host || admin) {
     if (lobby) actions.push(btn("swap", "Trocar time", p.id));
     if (!p.shared && p.id !== hostId)
@@ -112,7 +129,7 @@ function playerRow(p) {
  ${lobby ? `<span class="${p.count === limit ? "done" : ""}">${p.count === limit ? "✓" : p.count + "/" + limit}</span>` : ""}
  ${host && p.shared && lobby ? btn("write", p.count ? "Editar" : "Escrever", p.id) : ""}
  ${actions.length ? `<button type="button" class="more" aria-label="Opções de ${name}" aria-expanded="false" data-action="more" data-id="${p.id}">•••</button>` : ""}
- </div>${actions.length ? `<div class="actions" hidden>${actions.join("")}</div>` : ""}</article>`;
+ </div>${state.recovery?.id === p.id ? `<div class="pass" role="status">Código de retorno <b>${state.recovery.code}</b><span>Uso único · 2 min</span></div>` : ""}${actions.length ? `<div class="actions" hidden>${actions.join("")}</div>` : ""}</article>`;
 }
 function roster() {
   return teams
@@ -214,7 +231,10 @@ function render() {
 
   $("main").innerHTML =
     !state.me && !state.admin
-      ? `<form id="join" class="column"><h1>BORA<br><em>JOGAR?</em></h1><label>Seu nome<input required name="player" maxlength="22" placeholder="Nome ou apelido" autocomplete="off"></label><button class="primary">Entrar na sala →</button></form>`
+      ? `<form id="join" class="column">
+      <div class="welcome"><img src="/logo.svg" alt="Tubarão no pote" width="148" height="148"><h1>Pott<em>AISE!</em></h1></div>
+      ${state.phase === "lobby" ? '<label>Seu nome<input required name="player" maxlength="22" placeholder="Nome ou apelido" autocomplete="off"></label><button class="primary">Entrar na sala →</button>' : "<p>Partida em andamento</p>"}
+      ${btn("resume", "Já estou jogando", "", "return")}</form>`
       : state.phase === "lobby"
         ? lobby()
         : match();
@@ -233,23 +253,44 @@ function clock() {
   }
 }
 document.onclick = (e) => {
-  const a = e.target.dataset.action;
+  const button = e.target.closest("button[data-action]");
+  const a = button?.dataset.action;
   if (!a) return;
-  const id = e.target.dataset.id;
+  const id = button.dataset.id;
   if (a === "more") {
     const current = $('.more[aria-expanded="true"]');
-    if (current && current !== e.target) toggleMenu(current);
-    return toggleMenu(e.target);
+    if (current && current !== button) toggleMenu(current);
+    return toggleMenu(button);
   }
   if (a === "close") return dialog.close();
-  if (a === "write" || a === "guest") {
-    editing = id;
+  if (["write", "guest", "rename", "resume"].includes(a)) {
+    editing = id || "";
     editingLimit = state.limit;
-    $("dialog form").innerHTML =
-      `<h3>${a === "guest" ? "Jogador sem celular" : id ? "Passe para " + esc(state.players.find((p) => p.id === id).name) : "Suas palavras"}</h3>
- ${a === "guest" ? '<input name="player" required maxlength="22" placeholder="Nome">' : Array.from({ length: state.limit }, (_, i) => `<input name="word" required maxlength="50" autocomplete="off" placeholder="Palavra ${i + 1}" value="${id ? "" : esc(state.words[i] || "")}">`).join("")}
- <button class="primary">Salvar</button>${btn("close", "Cancelar", "", "plain")}`;
+    const player = state.players.find((p) => p.id === (id || state.me));
+    const form = $("dialog form");
+    form.dataset.mode = a;
+    let title,
+      fields,
+      submit = "Salvar";
+    if (a === "write") {
+      title = id ? "Passe para " + esc(player.name) : "Suas palavras";
+      fields = Array.from(
+        { length: state.limit },
+        (_, i) =>
+          `<input name="word" required maxlength="50" autocomplete="off" placeholder="Palavra ${i + 1}" value="${id ? "" : esc(state.words[i] || "")}">`,
+      ).join("");
+    } else if (a === "resume") {
+      title = "Voltar à sala";
+      fields =
+        '<p>No notebook, abra ••• ao lado do seu nome e escolha <b>Gerar código</b>.</p><input name="code" inputmode="numeric" required pattern="[0-9]{6}" maxlength="6" placeholder="Código de 6 dígitos" aria-label="Código de retorno">';
+      submit = "Voltar ao jogo";
+    } else {
+      title = a === "guest" ? "Jogador sem celular" : "Editar nome";
+      fields = `<input name="player" required maxlength="22" placeholder="Nome" aria-label="Nome" autocomplete="off" value="${a === "rename" ? esc(player.name) : ""}">`;
+    }
+    form.innerHTML = `<h3>${title}</h3>${fields}<button class="primary">${submit}</button>${btn("close", "Cancelar", "", "plain")}`;
     dialog.showModal();
+    if (a === "rename") form.elements.player.select();
     return;
   }
   const prompts = {
@@ -267,9 +308,10 @@ document.onclick = (e) => {
 document.onsubmit = (e) => {
   e.preventDefault();
   const data = new FormData(e.target);
-  if (data.has("player"))
-    sync(e.target.id === "join" ? "join" : "guest", "", data.get("player"));
-  else sync("words", editing, data.getAll("word"));
+  if (e.target.id === "join") return sync("join", "", data.get("player"));
+  const mode = e.target.dataset.mode;
+  if (mode === "write") return sync("words", editing, data.getAll("word"));
+  sync(mode, editing, data.get(mode === "resume" ? "code" : "player"));
 };
 document.onchange = (e) => {
   const { value, dataset, id } = e.target;

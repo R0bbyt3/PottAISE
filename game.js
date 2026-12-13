@@ -1,4 +1,4 @@
-const { randomUUID } = require("node:crypto");
+const { randomUUID, randomInt } = require("node:crypto");
 const clean = (s) =>
   String(s || "")
     .trim()
@@ -16,6 +16,7 @@ function shuffle(list) {
 }
 class Game {
   players = [];
+  recovery = null;
   host = null;
   limit = 5;
   seconds = 45;
@@ -76,6 +77,10 @@ class Game {
       host,
       me: me?.id,
       hostId: this.host,
+      recovery:
+        admin && this.recovery?.expires > Date.now()
+          ? this.recovery
+          : undefined,
       players: this.players.map(({ id, name, team, words, shared }) => ({
         id,
         name,
@@ -104,15 +109,49 @@ class Game {
     const host = !!me && me.id === this.host;
     const target = this.players.find((p) => p.id === id);
     const lobby = this.phase === "lobby";
-    if (action === "join" || action === "guest") {
+    if (action === "issue") {
+      check(admin && target);
+      this.recovery = {
+        id,
+        code: String(randomInt(100000, 1000000)),
+        expires: Date.now() + 120000,
+      };
+      return;
+    }
+    if (action === "resume") {
+      const pass = this.recovery;
+      const player = this.players.find((p) => p.id === pass?.id);
+      check(
+        !me &&
+          !admin &&
+          player &&
+          pass.expires > Date.now() &&
+          pass.code === clean(value),
+        "Código inválido ou expirado.",
+      );
+      player.token = token;
+      player.shared = false;
+      this.recovery = null;
+      return;
+    }
+    if (["join", "guest", "rename"].includes(action)) {
       const shared = action === "guest";
-      check(lobby && (shared ? host : !me));
+      const rename = action === "rename";
+      const owner = id ? target : me;
+      if (rename) check(owner && (owner === me || (host && owner.shared)));
+      else check(lobby && (shared ? host : !me));
       const name = clean(value);
       check(name && name.length <= 22, "Use um nome de até 22 caracteres.");
       check(
-        !this.players.some((p) => key(p.name) === key(name)),
+        !this.players.some(
+          (p) => (!rename || p !== owner) && key(p.name) === key(name),
+        ),
         "Esse nome já está em uso.",
       );
+      if (rename) {
+        owner.name = name;
+        return;
+      }
       const team = Number(
         this.players.filter((p) => p.team === 0).length >
           this.players.length / 2,
@@ -233,6 +272,7 @@ class Game {
       case "remove":
         check(target);
         this.players = this.players.filter((p) => p !== target);
+        if (this.recovery?.id === id) this.recovery = null;
         if (id === this.host)
           this.host = this.players.find((p) => !p.shared)?.id ?? null;
         break;

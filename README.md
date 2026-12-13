@@ -1,10 +1,12 @@
-# Pote! — Jogo de palavras em equipes
+<p align="center"><img src="logo.svg" width="144" alt="Tubarão sorridente dentro do pote de palavras"></p>
 
-**4 ou mais pessoas · 2 times · 3 rodadas · 45 segundos por turno**
+# PottAISE!
 
-O mesmo conjunto de palavras volta três vezes. Primeiro você descreve, depois dá uma pista de uma palavra e, por fim, faz mímica. Cada acerto vale um ponto. Vence o time que somar mais pontos nas três rodadas.
+**Um jogo de palavras presencial para dois times e pelo menos quatro pessoas.**
 
-O jogo é presencial. O notebook abre a sala na rede Wi-Fi e cada pessoa pode enviar suas palavras pelo próprio celular. Quando a partida começa, **só o celular do anfitrião passa de mão em mão**.
+Como você faria seu time adivinhar “bicicleta” usando só gestos? No PottAISE!, vocês já terão encontrado essa palavra duas vezes antes de chegar à mímica. Primeiro vale descrever, depois só cabe uma palavra de pista. Na terceira rodada, é hora de lembrar das dicas e improvisar.
+
+Cada pessoa escreve **5 palavras secretas** no celular. O jogo evita repetições, sorteia os times, controla os **45 segundos** de cada turno e soma os pontos. O notebook mostra o QR Code e mantém a sala no Wi-Fi. Durante a partida, **só o celular do anfitrião passa de mão em mão**.
 
 [Instalação](#1-abrir-a-sala-no-notebook) · [Preparação](#2-montar-os-times-e-encher-o-pote) · [Regras](#3-jogar-as-três-rodadas) · [Ajuda](#se-algo-der-errado)
 
@@ -51,6 +53,19 @@ Nas próximas partidas, execute apenas `npm start` na pasta do projeto. Para rod
 
 **Só tem um celular?** Entre como anfitrião e use **+ Sem celular** para cadastrar cada pessoa. Toque em **Escrever** ao lado do nome e passe o aparelho para ela preencher e salvar as palavras em segredo.
 
+### Editar seu nome ou voltar à partida
+
+- **Editar nome.** Toque no seu nome ao lado do lápis no topo da tela, edite e salve. Para quem entrou sem celular, o anfitrião pode usar **••• → Editar nome**.
+- **Mesmo navegador.** Abra o mesmo endereço com os cookies ativos. Sua vaga é recuperada automaticamente enquanto a sala estiver aberta.
+- **Outro aparelho ou navegador.** Na tela de entrada, toque em **Já estou jogando**. No notebook, abra **••• → Gerar código** ao lado do seu nome. Digite os seis dígitos no celular e toque em **Voltar ao jogo**.
+
+O código vale por dois minutos e só pode ser usado uma vez. Ao gerar outro, o anterior expira. O novo aparelho assume a vaga e o antigo perde o acesso. Time, palavras, pontos e função de anfitrião são preservados.
+
+<p align="center">
+  <img src="docs/nome.png" width="33%" alt="Edição do nome com o nome atual selecionado">
+  <img src="docs/retorno.png" width="33%" alt="Retorno à mesma vaga com o código gerado no notebook">
+</p>
+
 ## 3. Jogar as três rodadas
 
 Um **turno** é a vez de uma pessoa dar pistas ao seu time. Uma **rodada** reúne quantos turnos forem necessários para acertar todas as palavras do pote.
@@ -63,7 +78,7 @@ Imagine que a palavra na tela seja **bicicleta**.
 | 2 · Uma palavra | Diga uma única palavra como pista. | “Pedal.” |
 | 3 · Mímica | Use gestos, sem falar nem fazer sons. | Finja segurar um guidão e pedalar. |
 
-O grupo confere as pistas e decide se o acerto valeu. No fim de cada rodada, o jogo embaralha novamente **as mesmas palavras**. Vale lembrar das pistas anteriores!
+O grupo confere as pistas e decide se o acerto valeu. Cada acerto soma um ponto. Vence o time com mais pontos ao fim das três rodadas. No fim de cada rodada, o jogo embaralha novamente **as mesmas palavras**. Vale lembrar das pistas anteriores!
 
 ### Passo a passo de um turno
 

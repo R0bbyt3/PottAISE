@@ -1,7 +1,7 @@
 {
-  "name": "pote",
+  "name": "pottaise",
   "version": "1.0.0",
-  "description": "Jogo de palavras presencial em rede local",
+  "description": "PottAISE! — Jogo presencial de descrição, uma palavra e mímica em rede local",
   "main": "server.js",
   "scripts": {
     "test": "node --test",
