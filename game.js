@@ -1,4 +1,4 @@
-const { randomUUID, randomInt } = require("node:crypto");
+const { randomUUID } = require("node:crypto");
 const clean = (s) =>
   String(s || "")
     .trim()
@@ -16,10 +16,10 @@ function shuffle(list) {
 }
 class Game {
   players = [];
-  recovery = null;
   host = null;
   limit = 5;
   seconds = 45;
+  followTeamOrder = false;
   phase = "lobby";
   revision = 0;
   team = 0;
@@ -28,6 +28,8 @@ class Game {
   next = [0, 0];
   deck = [];
   history = [];
+  turns = [];
+  lastTurnWord = null;
   timedOut = false;
   get speaker() {
     return this.players.filter((p) => p.team === this.team)[
@@ -37,21 +39,50 @@ class Game {
   refill() {
     this.deck = shuffle(this.players.flatMap((p) => p.words));
   }
+  avoidRepeating(word) {
+    if (this.deck.length > 1 && this.deck[0] === word) {
+      [this.deck[0], this.deck[1]] = [this.deck[1], this.deck[0]];
+    }
+  }
   advance() {
+    const hasOpenWord = this.phase === "play" || (this.timedOut && !this.late);
+    this.lastTurnWord = hasOpenWord ? this.deck[0] : this.history.at(-1);
+    this.turns.push({
+      round: this.round,
+      team: this.team,
+      playerId: this.speaker.id,
+      hits: this.history.length,
+    });
     const size = this.players.filter((p) => p.team === this.team).length;
     this.next[this.team] = (this.next[this.team] + 1) % size;
     this.team = 1 - this.team;
-    this.phase = "ready";
     if (!this.deck.length) {
-      if (this.round === 2) this.phase = "end";
-      else {
-        this.round++;
-        this.refill();
-      }
+      this.phase = this.round === 2 ? "end" : "round-summary";
+    } else {
+      this.phase = "ready";
+      shuffle(this.deck);
+      this.avoidRepeating(this.lastTurnWord);
     }
     this.history = [];
     this.timedOut = false;
     this.revision++;
+  }
+  roundStats() {
+    return Array.from({ length: this.round + 1 }, (_, round) => {
+      const rows = this.players.map(({ id, name, team }) => ({
+        id, name, team, hits: 0, turns: 0,
+      }));
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      const scores = [0, 0];
+      for (const turn of this.turns) {
+        if (turn.round !== round) continue;
+        const row = byId.get(turn.playerId);
+        row.hits += turn.hits;
+        row.turns++;
+        scores[turn.team] += turn.hits;
+      }
+      return { scores, players: rows };
+    });
   }
   tick() {
     if (this.phase === "play" && Date.now() >= this.until) {
@@ -74,13 +105,13 @@ class Game {
       score,
       revision,
       admin,
+      resumeByName: true,
+      roundStatsEnabled: true,
+      passTurnEnabled: true,
+      followTeamOrder: this.followTeamOrder,
       host,
       me: me?.id,
       hostId: this.host,
-      recovery:
-        admin && this.recovery?.expires > Date.now()
-          ? this.recovery
-          : undefined,
       players: this.players.map(({ id, name, team, words, shared }) => ({
         id,
         name,
@@ -96,6 +127,10 @@ class Game {
       late: this.late,
       timedOut: this.timedOut,
       last: host ? this.history.at(-1) : undefined,
+      stats:
+        (me || admin) && ["round-summary", "end"].includes(phase)
+          ? this.roundStats()
+          : undefined,
       remaining: phase === "play" ? this.until - Date.now() : 0,
       word:
         host && !this.late && ["play", "review"].includes(phase)
@@ -109,29 +144,10 @@ class Game {
     const host = !!me && me.id === this.host;
     const target = this.players.find((p) => p.id === id);
     const lobby = this.phase === "lobby";
-    if (action === "issue") {
-      check(admin && target);
-      this.recovery = {
-        id,
-        code: String(randomInt(100000, 1000000)),
-        expires: Date.now() + 120000,
-      };
-      return;
-    }
     if (action === "resume") {
-      const pass = this.recovery;
-      const player = this.players.find((p) => p.id === pass?.id);
-      check(
-        !me &&
-          !admin &&
-          player &&
-          pass.expires > Date.now() &&
-          pass.code === clean(value),
-        "Código inválido ou expirado.",
-      );
-      player.token = token;
-      player.shared = false;
-      this.recovery = null;
+      check(!me && !admin && target, "Escolha um jogador que esteja na sala.");
+      target.token = token;
+      target.shared = false;
       return;
     }
     if (["join", "guest", "rename"].includes(action)) {
@@ -192,7 +208,31 @@ class Game {
       player.words = words;
       return;
     }
-    check(host || admin, "Só o anfitrião ou o notebook pode fazer isso.");
+    check(
+      host || admin || (action === "swap" && me && target === me),
+      "Só o anfitrião ou o notebook pode fazer isso.",
+    );
+    if (action === "follow-order" || action === "reorder") {
+      check((lobby || this.phase === "ready") && revision === this.revision);
+      if (action === "follow-order") {
+        check(typeof value === "boolean");
+        this.followTeamOrder = value;
+      } else {
+        const destination = this.players.find((p) => p.id === value);
+        check(target && destination && target !== destination && target.team === destination.team);
+        const group = this.players.filter((p) => p.team === target.team);
+        const from = group.indexOf(target);
+        const to = group.indexOf(destination);
+        group.splice(from, 1);
+        group.splice(to, 0, target);
+        let index = 0;
+        this.players = this.players.map((p) =>
+          p.team === target.team ? group[index++] : p,
+        );
+      }
+      this.revision++;
+      return;
+    }
     if (action === "transfer") {
       check(target && !target.shared);
       this.host = id;
@@ -207,20 +247,27 @@ class Game {
       this.phase = "lobby";
       this.deck = [];
       this.history = [];
+      this.turns = [];
+      this.lastTurnWord = null;
       this.late = false;
       this.timedOut = false;
       this.revision++;
       return;
     }
     if (
-      ["go", "hit", "undo", "restart", "next", "pick", "late"].includes(action)
+      ["go", "hit", "undo", "restart", "next", "next-round", "pick", "late", "pass"].includes(action)
     ) {
       check(host && revision === this.revision);
       const playing = this.phase === "play";
       const review = this.phase === "review";
       switch (action) {
         case "pick":
-          check(this.phase === "ready" && target && target.team === this.team);
+          check(
+            !this.followTeamOrder &&
+              this.phase === "ready" &&
+              target &&
+              target.team === this.team,
+          );
           this.next[this.team] = this.players
             .filter((p) => p.team === this.team)
             .indexOf(target);
@@ -262,6 +309,17 @@ class Game {
           check(review);
           this.advance();
           break;
+        case "pass":
+          check(playing);
+          this.advance();
+          break;
+        case "next-round":
+          check(this.phase === "round-summary");
+          this.round++;
+          this.refill();
+          this.avoidRepeating(this.lastTurnWord);
+          this.phase = "ready";
+          break;
       }
       if (["restart", "next", "go"].includes(action)) this.late = false;
       this.revision++;
@@ -272,7 +330,6 @@ class Game {
       case "remove":
         check(target);
         this.players = this.players.filter((p) => p !== target);
-        if (this.recovery?.id === id) this.recovery = null;
         if (id === this.host)
           this.host = this.players.find((p) => !p.shared)?.id ?? null;
         break;
@@ -306,6 +363,8 @@ class Game {
           "Ainda faltam palavras.",
         );
         this.score = [0, 0];
+        this.turns = [];
+        this.lastTurnWord = null;
         this.next = [0, 0];
         this.team = 0;
         this.round = 0;

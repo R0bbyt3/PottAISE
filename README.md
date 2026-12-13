@@ -57,13 +57,10 @@ Nas próximas partidas, execute apenas `npm start` na pasta do projeto. Para rod
 
 - **Editar nome.** Toque no seu nome ao lado do lápis no topo da tela, edite e salve. Para quem entrou sem celular, o anfitrião pode usar **••• → Editar nome**.
 - **Mesmo navegador.** Abra o mesmo endereço com os cookies ativos. Sua vaga é recuperada automaticamente enquanto a sala estiver aberta.
-- **Outro aparelho ou navegador.** Na tela de entrada, toque em **Já estou jogando**. No notebook, abra **••• → Gerar código** ao lado do seu nome. Digite os seis dígitos no celular e toque em **Voltar ao jogo**.
-
-O código vale por dois minutos e só pode ser usado uma vez. Ao gerar outro, o anterior expira. O novo aparelho assume a vaga e o antigo perde o acesso. Time, palavras, pontos e função de anfitrião são preservados.
+- **Outro aparelho ou navegador.** Na tela de entrada, toque em **Já estou jogando** e selecione seu nome. O novo aparelho assume a vaga, com o mesmo time, palavras, pontos e função de anfitrião.
 
 <p align="center">
   <img src="docs/nome.png" width="33%" alt="Edição do nome com o nome atual selecionado">
-  <img src="docs/retorno.png" width="33%" alt="Retorno à mesma vaga com o código gerado no notebook">
 </p>
 
 ## 3. Jogar as três rodadas
@@ -88,7 +85,7 @@ O grupo confere as pistas e decide se o acerto valeu. Cada acerto soma um ponto.
 4. Marcou por engano? **Voltar** retira o ponto e traz a palavra de volta. **Reiniciar** desfaz todos os acertos daquele turno e volta à escolha do jogador.
 5. Quando aparecer **Tempo!**, pare de dar pistas. Se o time acertou antes do fim e faltou tocar no botão, use **Contar última palavra**. Caso contrário, deixe a palavra no pote.
 6. Toque em **Próximo jogador** e passe o celular ao outro time. O jogo sugere o próximo nome na rotação.
-7. Quando o pote esvaziar, toque em **Próxima rodada**. Depois da mímica, toque em **Ver resultado** para conferir o placar final.
+7. Quando o pote esvaziar, toque em **Ver resumo da rodada**. Alterne entre **Por time** e **Por jogador** para ver os acertos, depois avance para a próxima rodada. Depois da mímica, toque em **Ver resultado** para ver o vencedor e as estatísticas da partida.
 
 <p align="center">
   <img src="docs/turno.png" width="30%" alt="Escolha de quem dará as pistas pelo Azul">
